@@ -1,687 +1,542 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#faf8f4">
-  <title>YUUEKi.com</title>
-  <meta name="description" content="出会う前に、自分のトリセツ。つながろおばちゃんのガイド付き。">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="YUUEKi.com">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>銭湯QRスマホ券売機デモ</title>
+  <style>
+    :root {
+      --bg: #f7f3ea;
+      --card: #fffaf0;
+      --ink: #202020;
+      --muted: #6b6257;
+      --line: #e2d5c2;
+      --accent: #2f6f73;
+      --accent2: #d46a2c;
+      --danger: #8d2f2f;
+      --shadow: 0 14px 35px rgba(47, 36, 20, 0.12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(47,111,115,.16), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(212,106,44,.13), transparent 30%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(140deg, #2f6f73, #1d484c);
+      color: white;
+      border-radius: 28px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "♨";
+      position: absolute;
+      right: 18px;
+      top: 4px;
+      font-size: 92px;
+      opacity: .18;
+      transform: rotate(-8deg);
+    }
+
+    .label {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: .08em;
+      background: rgba(255,255,255,.17);
+      border: 1px solid rgba(255,255,255,.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.15;
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: rgba(255,255,255,.86);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .notice {
+      margin-top: 14px;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.25);
+      padding: 11px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .base-ticket {
+      border: 2px solid var(--accent);
+      background: #edf8f5;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .base-ticket strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 13px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .item:first-child {
+      border-top: none;
+    }
+
+    .item-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .item-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #efe2cf;
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .qty-btn:active, .pay-btn:active, .small-btn:active {
+      transform: translateY(1px);
+    }
+
+    .qty {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .total-bar {
+      position: sticky;
+      bottom: 12px;
+      z-index: 5;
+      background: rgba(255,250,240,.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 14px;
+      margin-top: 16px;
+      box-shadow: 0 12px 30px rgba(25,20,12,.18);
+    }
+
+    .total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .total-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .total-price {
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .pay-btn {
+      width: 100%;
+      border-radius: 18px;
+      padding: 15px 14px;
+      background: var(--accent2);
+      color: white;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 8px 18px rgba(212,106,44,.22);
+    }
+
+    .pay-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .small-btn {
+      border-radius: 14px;
+      padding: 10px 8px;
+      background: #f0e1cd;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .small-btn.full {
+      grid-column: 1 / -1;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .ticket-display {
+      text-align: center;
+      padding: 20px 10px 8px;
+    }
+
+    .qr {
+      width: 180px;
+      height: 180px;
+      margin: 12px auto;
+      border-radius: 18px;
+      background:
+        linear-gradient(90deg, #111 10px, transparent 10px) 0 0 / 20px 20px,
+        linear-gradient(#111 10px, transparent 10px) 0 0 / 20px 20px,
+        #fff;
+      border: 12px solid #fff;
+      box-shadow: 0 0 0 1px var(--line), 0 10px 22px rgba(0,0,0,.12);
+      position: relative;
+    }
+
+    .qr::after {
+      content: "DEMO";
+      position: absolute;
+      inset: 58px 38px;
+      display: grid;
+      place-items: center;
+      background: white;
+      border: 2px solid #111;
+      font-weight: 900;
+      letter-spacing: .1em;
+    }
+
+    .summary {
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-top: 1px dashed #ddd0bc;
+      font-size: 14px;
+    }
+
+    .summary-row:first-child {
+      border-top: none;
+    }
+
+    .used {
+      background: #ead2d2 !important;
+      color: var(--danger) !important;
+    }
+
+    .footer {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.6;
+      padding: 20px 6px 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      background: #efe2cf;
+      padding: 5px 9px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+  </style>
 </head>
 <body>
-  <div id="app">
-
-    <!-- ========================================
-         画面1: トップ画面
-    ========================================= -->
-    <div id="screen-top" class="screen active">
-      <div class="top-hero">
-        <div class="yuueki-logo-wrap">
-          <span class="yuueki-logo-main">YUUEKi.com</span>
-          <span class="yuueki-logo-sub">👵🏻 つながろおばちゃんのガイド付き</span>
+  <main class="app">
+    <section id="shopScreen" class="screen active">
+      <div class="hero">
+        <div class="label">DEMO / インストール不要</div>
+        <h1>銭湯QR<br>スマホ券売機</h1>
+        <p class="subtitle">店頭QRから開いて、入浴券550円にサウナ・タオル・ドリンクを追加する試作品です。</p>
+        <div class="notice">
+          ※これはデモです。実際の決済はSquare / Stripe / PayPay / au PAYなどの正式サービスへ接続する想定です。
         </div>
-        <p class="yuueki-copy">出会う前に、自分のトリセツ。</p>
       </div>
 
-      <div class="top-desc-card">
-        <p>AIおばちゃんが、あなたの苦手なこと・嫌な話題・安心できる距離感をヒアリングして、自分専用のトリセツを作ります。</p>
-        <p style="margin-top:10px;">相手と話す時は、そのトリセツをもとに、つながろおばちゃんが間を取り持ちます。</p>
-      </div>
-
-      <div class="top-buttons">
-        <button class="btn btn-primary" onclick="goTo('screen-torisetsu-intro')">
-          👵🏻 トリセツを作る
-        </button>
-        <button class="btn btn-secondary" onclick="goTo('screen-partner-select')">
-          仮想ルームを試してみる
-        </button>
-        <button class="btn btn-ghost" onclick="goTo('screen-complete-view')">
-          今日は見るだけ
-        </button>
-      </div>
-
-      <p class="note-text" style="margin-top: 24px; padding: 0 20px;">
-        目的より先に、不快を避ける。<br>
-        AIは本人の代筆をしません。
-      </p>
-
-      <!-- スポンサー枠（仮） -->
-      <div class="sponsor-bar" id="sponsor-bar-top">
-        <span class="sponsor-label">PR</span>
-        <span class="sponsor-text">この茶の間は、〇〇珈琲の提供でお送りしています。広告やけどな。無理に押さんでええよ。</span>
-      </div>
-    </div>
-
-    <!-- ========================================
-         画面2: トリセツ作成イントロ
-    ========================================= -->
-    <div id="screen-torisetsu-intro" class="screen">
-      <div class="header-bar">
-        <button class="back-btn" onclick="goBack()">← 戻る</button>
-        <span class="app-logo">YUUEKi.com</span>
-        <span style="width:48px"></span>
-      </div>
-
-      <div class="obasan-speech">
-        <div class="obasan-face">👵🏻</div>
-        <div class="speech-bubble">
-          <p>ほな、あんたのトリセツを作りましょか。</p>
-          <p>プロフィールやないよ。<br>
-          「これが嫌」「これは大丈夫」を整理するだけ。</p>
-          <p>答えられるところだけでええからな。<br>
-          あとから直せます。</p>
+      <section class="card">
+        <div class="section-title">
+          <h2>基本入浴券</h2>
+          <span class="pill">東京都23区想定</span>
         </div>
-        <p class="speech-note">
-          6つだけ聞きます。<br>
-          「あとで答える」を選んでも大丈夫です。
+        <div class="base-ticket">
+          <div>
+            <strong>大人 入浴券</strong>
+            <span class="hint">価格固定の土台。ここに追加できます。</span>
+          </div>
+          <div class="price">550円</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>追加するもの</h2>
+          <span class="hint">必要な分だけ追加</span>
+        </div>
+
+        <div id="items"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>お知らせ</h2>
+        </div>
+        <p class="hint" style="font-size:14px;">
+          改修工事のお知らせ、再開予定日、サウナ休止などをここに表示できます。
         </p>
-      </div>
+        <div class="notice" style="background:#fff3e6;border-color:#e6c7a5;color:#463323;">
+          架空表示：2026年7月1日〜8月5日 改修工事予定。営業再開は8月6日予定。
+        </div>
+      </section>
 
-      <div style="padding: 0 20px; margin-top: 8px;">
-        <button class="btn btn-primary" onclick="startTorisetsu()">
-          ほな、始めましょか
-        </button>
-        <button class="btn btn-ghost" style="margin-top:10px;" onclick="goTo('screen-intervention-level')">
-          質問はいいので介入度だけ決める
-        </button>
-      </div>
-    </div>
-
-    <!-- ========================================
-         画面3: トリセツ質問（6問）
-    ========================================= -->
-    <div id="screen-torisetsu-questions" class="screen">
-      <div class="header-bar">
-        <button class="back-btn" onclick="goBack()">← 戻る</button>
-        <span class="app-logo">YUUEKi.com</span>
-        <span style="width:48px"></span>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-label" id="tq-progress-label">質問 1 / 6</div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="tq-progress-fill" style="width: 16.6%"></div>
+      <div class="total-bar">
+        <div class="total-row">
+          <div>
+            <div class="total-label">合計</div>
+            <div class="hint">入浴券550円を含む</div>
+          </div>
+          <div class="total-price" id="total">550円</div>
+        </div>
+        <button class="pay-btn" onclick="goPayment()">支払いへ進む</button>
+        <div class="pay-options">
+          <button class="small-btn" onclick="demoPay('クレジットカード')">クレカ</button>
+          <button class="small-btn" onclick="demoPay('PayPay')">PayPay</button>
+          <button class="small-btn" onclick="demoPay('au PAY')">au PAY</button>
+          <button class="small-btn" onclick="demoPay('受付で現金')">現金</button>
         </div>
       </div>
+    </section>
 
-      <div class="screen-content" id="torisetsu-question-container">
-        <!-- JSで動的に挿入 -->
-      </div>
-    </div>
-
-    <!-- ========================================
-         画面4: おばちゃん介入度選択
-    ========================================= -->
-    <div id="screen-intervention-level" class="screen">
-      <div class="header-bar">
-        <button class="back-btn" onclick="goBack()">← 戻る</button>
-        <span class="app-logo">YUUEKi.com</span>
-        <span style="width:48px"></span>
+    <section id="ticketScreen" class="screen">
+      <div class="hero">
+        <div class="label">受付提示画面</div>
+        <h1>購入デモ完了</h1>
+        <p class="subtitle" id="paymentMethod">支払い方法：デモ決済</p>
       </div>
 
-      <div class="screen-content">
-        <div>
-          <h2 class="section-title">おばちゃんに、どれくらい<br>間に入ってほしい？</h2>
-          <p class="section-subtitle" style="margin-top:6px;">あとから変えられます。</p>
-        </div>
+      <section class="card ticket-display">
+        <h2>受付でこの画面を見せる</h2>
+        <div class="qr"></div>
+        <p class="hint">実運用では、決済完了後に発行されるQR・番号・使用済み判定を接続します。</p>
 
-        <div class="obasan-level-list">
-          <div class="level-card" onclick="selectInterventionLevel(this, 'watch')">
-            <div class="level-num">レベル 1</div>
-            <div class="level-name">そっと見守る</div>
-            <div class="level-desc">呼ばれた時だけ動く。基本は黙って見てる。</div>
-            <div class="level-meter">
-              <div class="level-dot on"></div>
-              <div class="level-dot"></div>
-              <div class="level-dot"></div>
-              <div class="level-dot"></div>
-            </div>
+        <div class="summary" id="summary"></div>
+
+        <button id="useBtn" class="pay-btn" style="margin-top:14px;" onclick="markUsed()">使用済みにする</button>
+        <button class="small-btn full" style="width:100%; margin-top:10px;" onclick="backShop()">戻って選び直す</button>
+      </section>
+    </section>
+
+    <p class="footer">
+      ポートフォリオ用プロトタイプ。<br>
+      本番運用には店舗側の決済契約・不正利用対策・受付運用設計が必要です。
+    </p>
+  </main>
+
+  <script>
+    const basePrice = 550;
+    const options = [
+      { id: "sauna", name: "サウナ追加", note: "サウナ利用券", price: 500 },
+      { id: "faceTowel", name: "貸しタオル", note: "小さいタオル", price: 100 },
+      { id: "bathTowel", name: "バスタオル", note: "大きいタオル", price: 200 },
+      { id: "set", name: "手ぶらセット", note: "タオル＋小物セット想定", price: 300 },
+      { id: "drink", name: "ドリンク券", note: "受付または自販機で交換", price: 150 }
+    ];
+
+    const qty = Object.fromEntries(options.map(o => [o.id, 0]));
+
+    function yen(n) {
+      return n.toLocaleString("ja-JP") + "円";
+    }
+
+    function renderItems() {
+      const wrap = document.getElementById("items");
+      wrap.innerHTML = options.map(o => `
+        <div class="item">
+          <div>
+            <div class="item-title">${o.name} <span class="hint">+${yen(o.price)}</span></div>
+            <div class="item-note">${o.note}</div>
           </div>
-
-          <div class="level-card" onclick="selectInterventionLevel(this, 'help')">
-            <div class="level-num">レベル 2</div>
-            <div class="level-name">困った時だけ助ける</div>
-            <div class="level-desc">NG話題が出た時や、会話が止まった時だけ入る。</div>
-            <div class="level-meter">
-              <div class="level-dot on"></div>
-              <div class="level-dot on"></div>
-              <div class="level-dot"></div>
-              <div class="level-dot"></div>
-            </div>
-          </div>
-
-          <div class="level-card" onclick="selectInterventionLevel(this, 'active')">
-            <div class="level-num">レベル 3</div>
-            <div class="level-name">ちょいちょい間に入る</div>
-            <div class="level-desc">話の流れを見て、適度に話題を振ったり整理したりする。</div>
-            <div class="level-meter">
-              <div class="level-dot on"></div>
-              <div class="level-dot on"></div>
-              <div class="level-dot on"></div>
-              <div class="level-dot"></div>
-            </div>
-          </div>
-
-          <div class="level-card" onclick="selectInterventionLevel(this, 'full')">
-            <div class="level-num">レベル 4</div>
-            <div class="level-name">かなりおせっかいに支える</div>
-            <div class="level-desc">積極的に場を仕切る。不安な人向け。</div>
-            <div class="level-meter">
-              <div class="level-dot on"></div>
-              <div class="level-dot on"></div>
-              <div class="level-dot on"></div>
-              <div class="level-dot on"></div>
-            </div>
+          <div class="stepper">
+            <button class="qty-btn" onclick="changeQty('${o.id}', -1)">−</button>
+            <div class="qty" id="qty-${o.id}">${qty[o.id]}</div>
+            <button class="qty-btn" onclick="changeQty('${o.id}', 1)">＋</button>
           </div>
         </div>
+      `).join("");
+    }
 
-        <p class="note-text">
-          おばちゃんは本人の代筆はしません。<br>
-          必要な時だけ、おばちゃんとして公然と発言します。
-        </p>
+    function changeQty(id, delta) {
+      qty[id] = Math.max(0, qty[id] + delta);
+      document.getElementById(`qty-${id}`).textContent = qty[id];
+      updateTotal();
+    }
 
-        <button class="btn btn-primary" id="intervention-next-btn" onclick="goTo('screen-torisetsu-confirm')" disabled
-          style="opacity:0.4;">
-          次へ進む
-        </button>
-      </div>
-    </div>
+    function calcTotal() {
+      return basePrice + options.reduce((sum, o) => sum + o.price * qty[o.id], 0);
+    }
 
-    <!-- ========================================
-         画面5: トリセツ確認画面
-    ========================================= -->
-    <div id="screen-torisetsu-confirm" class="screen">
-      <div class="header-bar">
-        <button class="back-btn" onclick="goBack()">← 戻る</button>
-        <span class="app-logo">YUUEKi.com</span>
-        <span style="width:48px"></span>
-      </div>
+    function updateTotal() {
+      document.getElementById("total").textContent = yen(calcTotal());
+    }
 
-      <div class="ledger-header">
-        <div class="obasan-face">👵🏻</div>
-        <p>こんな感じでトリセツにしてみたで。<br>
-        違うところがあったら直せるからな。</p>
-      </div>
+    function selectedRows() {
+      const rows = [{ name: "大人 入浴券", count: 1, price: basePrice, subtotal: basePrice }];
+      options.forEach(o => {
+        if (qty[o.id] > 0) {
+          rows.push({ name: o.name, count: qty[o.id], price: o.price, subtotal: o.price * qty[o.id] });
+        }
+      });
+      return rows;
+    }
 
-      <div class="ledger-blocks" id="torisetsu-blocks" style="margin-top: 16px;">
-        <!-- JSで動的に生成 -->
-      </div>
+    function goPayment() {
+      demoPay("デモ決済");
+    }
 
-      <div class="ledger-memo-block" style="margin-top: 10px;">
-        <div class="ledger-memo-label">👵🏻 おばちゃんメモ</div>
-        <div class="ledger-memo-value" id="torisetsu-obasan-memo">
-          あんたのトリセツ、ちゃんと預かったよ。
+    function demoPay(method) {
+      document.getElementById("shopScreen").classList.remove("active");
+      document.getElementById("ticketScreen").classList.add("active");
+      document.getElementById("paymentMethod").textContent = `支払い方法：${method}（デモ）`;
+
+      const rows = selectedRows();
+      const summary = document.getElementById("summary");
+      summary.innerHTML = rows.map(r => `
+        <div class="summary-row">
+          <span>${r.name} × ${r.count}</span>
+          <strong>${yen(r.subtotal)}</strong>
         </div>
-      </div>
-
-      <div class="ledger-buttons" style="margin-top: 16px;">
-        <button class="btn btn-primary" onclick="saveTorisetsuAndProceed()">
-          このトリセツで進む
-        </button>
-        <button class="btn btn-secondary" onclick="goTo('screen-torisetsu-questions')">
-          少し直す
-        </button>
-        <button class="btn btn-ghost" onclick="goTo('screen-partner-select')">
-          仮想ルームを試す
-        </button>
-      </div>
-    </div>
-
-    <!-- ========================================
-         画面6: 仮想相手選択画面
-    ========================================= -->
-    <div id="screen-partner-select" class="screen">
-      <div class="header-bar">
-        <button class="back-btn" onclick="goBack()">← 戻る</button>
-        <span class="app-logo">YUUEKi.com</span>
-        <span style="width:48px"></span>
-      </div>
-
-      <div class="screen-content">
-        <div>
-          <h2 class="section-title">仮想のお相手を選んでください</h2>
-          <p class="section-subtitle" style="margin-top:6px;">本物の相手とはつながりません。練習用です。</p>
+      `).join("") + `
+        <div class="summary-row">
+          <span>合計</span>
+          <strong>${yen(calcTotal())}</strong>
         </div>
+      `;
 
-        <div class="partner-preset-list" id="partner-preset-list">
-          <!-- JSで動的に生成 -->
-        </div>
+      const btn = document.getElementById("useBtn");
+      btn.textContent = "使用済みにする";
+      btn.classList.remove("used");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-        <button class="btn btn-primary" id="partner-next-btn" onclick="startVirtualRoom()" disabled
-          style="opacity:0.4; margin-top:8px;">
-          この相手と話してみる
-        </button>
-      </div>
-    </div>
+    function markUsed() {
+      const btn = document.getElementById("useBtn");
+      btn.textContent = "使用済み";
+      btn.classList.add("used");
+    }
 
-    <!-- ========================================
-         画面7: 一対一ルーム（仮想）
-    ========================================= -->
-    <div id="screen-room" class="screen">
-      <div class="header-bar">
-        <button class="back-btn" onclick="goTo('screen-partner-select')">← 戻る</button>
-        <span class="app-logo" id="room-header-title">👵🏻 一対一ルーム</span>
-        <span class="room-version">Ver.0.5-B</span>
-      </div>
+    function backShop() {
+      document.getElementById("ticketScreen").classList.remove("active");
+      document.getElementById("shopScreen").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-      <!-- スポンサー枠（仮） -->
-      <div class="sponsor-bar sponsor-bar-room" id="sponsor-bar-room">
-        <span class="sponsor-label">PR</span>
-        <span class="sponsor-text">この茶の間は、〇〇珈琲の提供でお送りしています。</span>
-      </div>
-
-      <!-- ルーム情報バー -->
-      <div class="room-info-bar" id="room-info-bar">
-        <div class="room-info-item">
-          <span class="room-info-label">OK話題</span>
-          <span class="room-info-value" id="room-ok-topics">—</span>
-        </div>
-        <div class="room-info-item">
-          <span class="room-info-label">NG話題</span>
-          <span class="room-info-value room-info-ng" id="room-ng-topics">—</span>
-        </div>
-        <div class="room-info-item">
-          <span class="room-info-label">おばちゃん</span>
-          <span class="room-info-value" id="room-obasan-mode">見守り中</span>
-        </div>
-      </div>
-
-      <!-- おばさん状態バー（最小表示：アイコン＋モード名のみ） -->
-      <div class="room-status-bar" id="room-status-bar">
-        <span class="room-status-icon" id="room-status-icon">👵🏻</span>
-        <span class="room-status-text" id="room-status-text">見守り中</span>
-      </div>
-
-      <!-- 状態帯カード（Ver.0.5-B）：uiState.assistantTeam.statusVisibleがtrueの時に表示 -->
-      <div class="assistant-status-card hidden" id="assistant-status-card">
-        <!-- JSのrenderAssistantStatusCard()で動的に描画 -->
-      </div>
-
-      <!-- チャットタイムライン -->
-      <div class="chat-container" id="chat-container">
-        <!-- JSで動的に追加 -->
-      </div>
-
-      <!-- 今どうしたい？状態ボタン（Ver.0.5-A） -->
-      <div class="issue-button-panel hidden" id="issue-button-panel">
-        <div class="issue-panel-header">今どうしたい？</div>
-        <div class="issue-button-grid">
-          <button class="issue-btn issue-btn--obasan" onclick="handleIssueButtonClick('awkward')">
-            😳 気まずい / 沈黙
-          </button>
-          <button class="issue-btn issue-btn--obasan" onclick="handleIssueButtonClick('waiting_reply')">
-            ⏳ 返事を待ってもらいたい
-          </button>
-          <button class="issue-btn issue-btn--manual" onclick="handleIssueButtonClick('purpose')">
-            🔥 目的をはっきりさせたい
-          </button>
-          <button class="issue-btn issue-btn--safety" onclick="handleIssueButtonClick('safety_check')">
-            🦺 安全確認したい
-          </button>
-          <button class="issue-btn issue-btn--close" onclick="handleIssueButtonClick('close_today')">
-            🚪 今日はここまでにしたい
-          </button>
-        </div>
-        <!-- 準備中キャラエリア -->
-        <div class="issue-coming-soon">
-          <span class="coming-soon-label">準備中</span>
-          <span class="coming-soon-char">😎 ダモリさん</span>
-          <span class="coming-soon-char">🕺🏻 ノリ助</span>
-          <span class="coming-soon-char">🫨 ヒデロコ</span>
-        </div>
-      </div>
-
-      <!-- おばさんを呼ぶボタン（非常口） -->
-      <div class="call-obasan-wrap" id="call-obasan-wrap">
-        <button class="call-obasan-button" id="call-obasan-btn" onclick="callObasan()">
-          👵🏻 おばちゃんを呼ぶ
-        </button>
-        <!-- 通常メニューボタン -->
-        <button class="helper-menu-btn" id="helper-menu-btn" onclick="toggleHelperMenu()">
-          🎲 迷ったら整理棚
-        </button>
-      </div>
-
-      <!-- 通常ヘルパーメニュー（迷ったら整理棚） -->
-      <div class="helper-menu-panel hidden" id="helper-menu-panel">
-        <div class="helper-menu-header">
-          <span class="helper-menu-title">🗂 迷ったら整理棚</span>
-          <button class="helper-menu-close" onclick="closeHelperMenu()">✕</button>
-        </div>
-        <div class="helper-menu-body">
-          <button class="helper-menu-item" onclick="startHelperAction('sort_choice')">
-            <span class="helper-item-icon">🗂</span>
-            <span class="helper-item-text">迷ったら整理してもらう</span>
-          </button>
-          <button class="helper-menu-item helper-menu-item-lottery" onclick="startHelperAction('light_lottery')">
-            <span class="helper-item-icon">🎲</span>
-            <span class="helper-item-label">おばちゃんあみだ</span>
-            <span class="helper-item-sublabel">どれにしようかな</span>
-          </button>
-          <button class="helper-menu-item" onclick="startHelperAction('safety_check')">
-            <span class="helper-item-icon">🛡</span>
-            <span class="helper-item-text">安全だけ確認する</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- あみだ：低リスク確認パネル -->
-      <div class="amida-panel hidden" id="amida-risk-check">
-        <div class="amida-panel-header">🎲 おばちゃんあみだ</div>
-        <div class="amida-panel-body" id="amida-risk-check-body">
-          <!-- JSで動的に追加 -->
-        </div>
-      </div>
-
-      <!-- あみだ：選択肢入力パネル -->
-      <div class="amida-panel hidden" id="amida-input-panel">
-        <div class="amida-panel-header">🎲 選択肢を入れてな（2〜4個）</div>
-        <div class="amida-note">⚠️ 個人情報・安全・お金・性的判断は入れないでください</div>
-        <div class="amida-inputs" id="amida-inputs">
-          <input class="amida-input" type="text" placeholder="選択肢 1" id="amida-choice-1" maxlength="30">
-          <input class="amida-input" type="text" placeholder="選択肢 2" id="amida-choice-2" maxlength="30">
-          <input class="amida-input" type="text" placeholder="選択肢 3（任意）" id="amida-choice-3" maxlength="30">
-          <input class="amida-input" type="text" placeholder="選択肢 4（任意）" id="amida-choice-4" maxlength="30">
-        </div>
-        <div class="amida-actions">
-          <button class="btn btn-primary" onclick="runAmida()">🎲 転がしてみる</button>
-          <button class="btn btn-ghost" onclick="cancelAmida()">やめる</button>
-        </div>
-      </div>
-
-      <!-- 整理棚誘導エリア（高リスク判定時） -->
-      <div class="amida-panel hidden" id="amida-sorting-panel">
-        <div class="amida-panel-header">🗂 迷ったら整理棚</div>
-        <div class="amida-panel-body" id="amida-sorting-body">
-          <!-- JSで動的に追加 -->
-        </div>
-        <div class="amida-actions">
-          <button class="btn btn-ghost" onclick="cancelAmida()">戻る</button>
-        </div>
-      </div>
-
-      <!-- 選択肢エリア -->
-      <div class="room-choice-list" id="room-choice-list">
-        <!-- JSで動的に追加 -->
-      </div>
-
-      <!-- 自分の入力欄 -->
-      <div class="room-input-area" id="room-input-area">
-        <textarea
-          class="room-input-textarea"
-          id="room-input-textarea"
-          placeholder="メッセージを入力…"
-          rows="2"
-        ></textarea>
-        <button class="room-send-btn" type="button" onclick="sendMyMessage()">送信</button>
-      </div>
-
-      <!-- 終了エリア -->
-      <div class="room-end-area" id="room-end-area">
-        <button class="btn btn-primary" onclick="startReview()">
-          ふりかえりをする
-        </button>
-        <button class="btn btn-ghost" style="margin-top:8px;" onclick="goTo('screen-top')">
-          トップへ戻る
-        </button>
-      </div>
-    </div>
-
-    <!-- ========================================
-         画面8: 会話後のふりかえり（Ver.0.3-A 6ステップ）
-    ========================================= -->
-    <div id="screen-review" class="screen">
-      <div class="header-bar">
-        <button class="back-btn" onclick="goBack()">← 戻る</button>
-        <span class="app-logo">YUUEKi.com</span>
-        <span style="width:48px"></span>
-      </div>
-
-      <!-- ステップインジケーター -->
-      <div class="review-step-indicator" id="review-step-indicator">
-        <span class="review-step-dot active" data-step="1"></span>
-        <span class="review-step-line"></span>
-        <span class="review-step-dot" data-step="2"></span>
-        <span class="review-step-line"></span>
-        <span class="review-step-dot" data-step="3"></span>
-        <span class="review-step-line"></span>
-        <span class="review-step-dot" data-step="4"></span>
-        <span class="review-step-line"></span>
-        <span class="review-step-dot" data-step="5"></span>
-        <span class="review-step-line"></span>
-        <span class="review-step-dot" data-step="6"></span>
-      </div>
-
-      <!-- Step 1: 今日の会話どうだった？ -->
-      <div class="review-step-panel" id="review-step-1">
-        <div class="screen-content">
-          <div class="review-obasan-bubble">
-            <span class="review-obasan-icon">👵🏻</span>
-            <div class="review-obasan-text">
-              お疲れさん！ 今回のおしゃべりはどうやった？<br>
-              あんたが無理なく過ごせたかどうか、おばちゃんにちょっとだけ教えてな🍵
-            </div>
-          </div>
-
-          <div class="review-choice-list">
-            <button class="review-choice-btn" onclick="selectReviewStep1('ok')">
-              特に嫌なことはなく、のんびり話せたよ
-            </button>
-            <button class="review-choice-btn" onclick="selectReviewStep1('ng')">
-              ちょっとだけ「ん？」と思うところがあったかな
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 2: 嫌だったメッセージを選ぶ -->
-      <div class="review-step-panel hidden" id="review-step-2">
-        <div class="screen-content">
-          <div class="review-obasan-bubble">
-            <span class="review-obasan-icon">👵🏻</span>
-            <div class="review-obasan-text">
-              気になった発言があれば、タップして選んでな。<br>
-              複数選んでも大丈夫やよ。
-            </div>
-          </div>
-
-          <p class="review-step-note">選ばなくてもそのまま次へ進めます</p>
-
-          <div class="review-message-list" id="review-message-list">
-            <!-- JSで会話ログから動的生成 -->
-          </div>
-
-          <div class="review-nav-buttons">
-            <button class="btn btn-primary" onclick="goReviewStep(3)">
-              次へ進む
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 3: モヤモヤ理由の複数選択 -->
-      <div class="review-step-panel hidden" id="review-step-3">
-        <div class="screen-content">
-          <div class="review-obasan-bubble">
-            <span class="review-obasan-icon">👵🏻</span>
-            <div class="review-obasan-text">
-              そうか、ちょっとモヤモヤしたんやね。<br>
-              教えてくれてありがとうな。<br>
-              何が理由やったか、当てはまるやつを何個でも選んでな。<br>
-              あんたが悪いわけやないから、正直に言うてええんよ。
-            </div>
-          </div>
-
-          <div class="review-reasons-grid" id="review-reasons-grid">
-            <!-- JSで動的生成 -->
-          </div>
-
-          <div class="review-nav-buttons">
-            <button class="btn btn-primary" onclick="goReviewStep(4)">
-              次へ進む
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 4: 自由メモ -->
-      <div class="review-step-panel hidden" id="review-step-4">
-        <div class="screen-content">
-          <div class="review-obasan-bubble">
-            <span class="review-obasan-icon">👵🏻</span>
-            <div class="review-obasan-text">
-              ほかに伝えておきたいことがあれば、ここへ書いてな。<br>
-              空欄でも大丈夫やよ。
-            </div>
-          </div>
-
-          <textarea
-            class="review-free-memo"
-            id="review-free-memo"
-            placeholder="選択肢になかったことや、おばちゃんに伝えておきたいモヤモヤがあれば、ここへ自由に書いてな。空欄でも大丈夫です。"
-            rows="5"
-          ></textarea>
-
-          <div class="review-nav-buttons">
-            <button class="btn btn-primary" onclick="goReviewStep(5)">
-              次へ進む
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 5: 次回のトリセツに反映する -->
-      <div class="review-step-panel hidden" id="review-step-5">
-        <div class="screen-content">
-          <div class="review-obasan-bubble">
-            <span class="review-obasan-icon">👵🏻</span>
-            <div class="review-obasan-text">
-              今日のこと、次回のトリセツに活かしてもええかな？
-            </div>
-          </div>
-
-          <label class="review-reflect-check">
-            <input type="checkbox" id="review-reflect-checkbox" onchange="onReflectCheckChange(this)">
-            <span class="review-reflect-label">次回のトリセツに反映する</span>
-          </label>
-
-          <div class="review-nav-buttons">
-            <button class="btn btn-primary" onclick="saveReviewAndFinish()">
-              記録して終わる
-            </button>
-            <button class="btn btn-ghost" style="margin-top:8px;" onclick="goTo('screen-top')">
-              記録せずに終わる
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 6: おばちゃんの確認メッセージ（saveReviewAndFinish後に表示） -->
-      <div class="review-step-panel hidden" id="review-step-6">
-        <div class="screen-content">
-          <div class="review-obasan-bubble">
-            <span class="review-obasan-icon">👵🏻</span>
-            <div class="review-obasan-text" id="review-step6-message">
-              <!-- JSで動的に切り替え -->
-            </div>
-          </div>
-
-          <div class="review-nav-buttons" style="margin-top:24px;">
-            <button class="btn btn-primary" id="review-step6-btn" onclick="goTo('screen-review-done')">
-              <!-- JSで動的に切り替え -->
-            </button>
-            <button class="btn btn-secondary" style="margin-top:8px;" onclick="goTo('screen-partner-select')">
-              もう一度試してみる
-            </button>
-            <button class="btn btn-ghost" style="margin-top:8px;" onclick="goTo('screen-top')">
-              トップへ戻る
-            </button>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ========================================
-         画面9: ふりかえり完了・トリセツ反映
-    ========================================= -->
-    <div id="screen-review-done" class="screen">
-      <div class="header-bar">
-        <span style="width:48px"></span>
-        <span class="app-logo">YUUEKi.com</span>
-        <span style="width:48px"></span>
-      </div>
-
-      <div class="complete-screen">
-        <div class="complete-icon">📋</div>
-        <h2 class="complete-title">ふりかえり、記録したよ。</h2>
-        <p class="complete-desc" id="review-done-desc">
-          今日気づいたことを、トリセツに反映しておいたよ。<br>
-          次の時に活きてくるからな。
-        </p>
-
-        <div class="complete-stamp" id="review-done-stamp">
-          <strong>👵🏻 おばちゃんより</strong><br>
-          無理せんでええよ。<br>
-          今日試してみただけで、十分やからな。
-        </div>
-
-        <div class="complete-buttons">
-          <button class="btn btn-primary" onclick="goTo('screen-torisetsu-confirm')">
-            更新されたトリセツを見る
-          </button>
-          <button class="btn btn-secondary" onclick="goTo('screen-partner-select')">
-            もう一度試してみる
-          </button>
-          <button class="btn btn-ghost" onclick="goTo('screen-top')">
-            トップへ戻る
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========================================
-         「今日は見るだけ」用 簡易完了画面
-    ========================================= -->
-    <div id="screen-complete-view" class="screen">
-      <div class="header-bar">
-        <button class="back-btn" onclick="goTo('screen-top')">← 戻る</button>
-        <span class="app-logo">YUUEKi.com</span>
-        <span style="width:48px"></span>
-      </div>
-
-      <div class="complete-screen">
-        <div class="complete-icon">👵🏻</div>
-        <h2 class="complete-title">ゆっくり見てってな。</h2>
-        <p class="complete-desc">
-          急がなくていいよ。<br>
-          気が向いたら、また来てな。
-        </p>
-
-        <div class="complete-stamp">
-          トリセツを作るのは、あんたが準備できた時でええ。<br>
-          おばちゃん、ここで待ってるから。
-        </div>
-
-        <div class="complete-buttons">
-          <button class="btn btn-primary" onclick="goTo('screen-torisetsu-intro')">
-            やっぱりトリセツを作る
-          </button>
-          <button class="btn btn-secondary" onclick="goTo('screen-partner-select')">
-            仮想ルームを試す
-          </button>
-          <button class="btn btn-ghost" onclick="goTo('screen-top')">
-            トップへ戻る
-          </button>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /#app -->
-
-  <script src="app.js"></script>
+    renderItems();
+    updateTotal();
+  </script>
 </body>
 </html>
